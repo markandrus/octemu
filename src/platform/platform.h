@@ -8,9 +8,9 @@
  * mechanism. No port should print anything except the one case noted below.
  *
  * ONE FILE PER PLATFORM, named after `uname` in lower case:
- * src/platform/darwin.c today. There is deliberately NO default
+ * src/platform/darwin.c and linux.c today. There is deliberately NO default
  * implementation: a platform that has not been ported fails to build with
- * "no such file: src/platform/linux.c", which names the file to write. A
+ * "no such file: src/platform/freebsd.c", which names the file to write. A
  * stubbed-out no-op would instead boot, look like it worked, and silently
  * never hand the card to the host.
  *

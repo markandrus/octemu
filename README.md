@@ -1,9 +1,9 @@
 # octemu
 
-**octemu** is an Octatrack emulator for macOS, built around [QEMU][QEMU]
-(ColdFire MCF54455), [dsp56300][dsp56300], and [SDL2][SDL2] with the goal of
-providing a development environment for firmware customizations, including MIDI
-and audio over USB.
+**octemu** is an Octatrack emulator for macOS and Linux, built around
+[QEMU][QEMU] (ColdFire MCF54455), [dsp56300][dsp56300], and [SDL2][SDL2] with
+the goal of providing a development environment for firmware customizations,
+including MIDI and audio over USB.
 
 ![octemu running the emulated front panel](assets/demo.gif)
 
@@ -21,6 +21,27 @@ make          # both programs, the panel raster, a blank CF card
 
 `make setup` and `make qemu` clone their dependencies into `vendor/`, which
 ends up around 1.2 GB.
+
+On Debian and Ubuntu, this installs what the build needs:
+
+```sh
+sudo apt install build-essential cmake curl file git imagemagick libglib2.0-dev \
+  librsvg2-bin libsdl2-dev mtools ninja-build pkg-config python3-venv unzip
+```
+
+The custom firmware and `make test` also need the `m68k-elf` binutils. Debian's
+`binutils-m68k-linux-gnu` will not do: its assembler makes slightly longer code,
+and `make fw-usb-audio` refuses the result. Building them takes about a minute:
+
+```sh
+curl -LO https://ftp.gnu.org/gnu/binutils/binutils-2.45.tar.xz
+tar xf binutils-2.45.tar.xz && mkdir binutils-build && cd binutils-build
+../binutils-2.45/configure --target=m68k-elf --disable-nls --disable-gprofng
+make -j"$(nproc)" MAKEINFO=true && sudo make install MAKEINFO=true
+```
+
+Two differences on Linux: `--midi` is not ported yet, and USB DISK MODE mounts
+the card through `udisks2`, which wants a desktop session.
 
 ### Run
 

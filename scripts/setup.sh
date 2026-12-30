@@ -23,7 +23,9 @@ for p in patches/dsp56300/0*.patch; do
 done
 # RelWithDebInfo, never Release: base.cmake appends -flto to Release on macOS,
 # which puts LLVM bitcode in the archives instead of object code.
-cmake -S "$DSP" -B "$DSP/build" -DCMAKE_BUILD_TYPE=RelWithDebInfo >/dev/null
+# Position-independent, because QEMU links these archives into a PIE on Linux.
+cmake -S "$DSP" -B "$DSP/build" -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON >/dev/null
 cmake --build "$DSP/build" --target dsp56kEmu -j "$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
 for a in dsp56kEmu/libdsp56kEmu dsp56kBase/libdsp56kBase asmjit/libasmjit; do
     f=$DSP/build/source/$a.a

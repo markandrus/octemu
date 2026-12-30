@@ -45,6 +45,10 @@ USBAUDIO = $(call OSNAME,usb-audio)
 DSPA := $(DSP)/build/source/dsp56kEmu/libdsp56kEmu.a \
         $(DSP)/build/source/dsp56kBase/libdsp56kBase.a \
         $(DSP)/build/source/asmjit/libasmjit.a
+# The DSP core reports its JIT code to VTune everywhere but on macOS.
+ifneq ($(UNAME),Darwin)
+DSPA += $(DSP)/build/source/vtuneSdk/libvtuneSdk.a
+endif
 
 # -Wall -Wextra on both programs, and both are clean under it — keep them
 # that way. ☠ -isystem, not -I, for the vendored DSP core: those headers
@@ -54,6 +58,10 @@ CXXFLAGS := -std=c++17 -O2 -g -Wall -Wextra \
             -isystem $(DSP)/source -isystem $(DSP)/source/asmjit/src \
             -DDSP56300_DEBUGGER=0 -DASMJIT_STATIC
 CFLAGS   := -std=c11 -O2 -g -Wall -Wextra
+# -std=c11 hides POSIX from glibc's headers; macOS shows it regardless.
+ifneq ($(UNAME),Darwin)
+CFLAGS   += -D_GNU_SOURCE
+endif
 # Lazy (=), not immediate (:=): on a box without sdl2 an immediate expansion
 # runs pkg-config for EVERY target, so `make setup` — whose whole job is to get
 # you to a working box — would open with two pkg-config errors it cannot help.
@@ -134,7 +142,7 @@ octdsp: src/dsp-main.cc src/board/ot-dsp56k.cc src/board/ot-dsp56k.h src/wav.h $
 	c++ $(CXXFLAGS) -o $@ src/dsp-main.cc src/board/ot-dsp56k.cc $(DSPA) -lpthread
 
 # src/platform/darwin.c is the macOS port: app activation, the USB DISK MODE
-# host mount and the --midi bridge.
+# host mount and the --midi bridge. linux.c has the first two.
 octemu: $(EMUSRC) src/emu.h src/wav.h src/platform/platform.h \
                     src/board/ot-audio-shm.h src/board/ot-panel-wire.h
 	cc $(CFLAGS) $(SDL_CFLAGS) -o $@ $(EMUSRC) $(SDL_LIBS) -lpthread -lm \

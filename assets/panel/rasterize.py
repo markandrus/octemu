@@ -9,7 +9,8 @@ octatrack-elements.json. State changes in the SVG are colour-only and
 nothing moves, so a lit element composites as a straight pixel copy of
 the lit render over the base.
 
-Needs rsvg-convert and magick (brew: librsvg, imagemagick).
+Needs rsvg-convert and magick, or convert from ImageMagick 6 (brew: librsvg,
+imagemagick).
 
   python3 assets/panel/rasterize.py [--selftest out.png]
 """
@@ -42,6 +43,10 @@ def which(tool):
     return False
 
 
+# ImageMagick 6, still what Debian 12 and Ubuntu 24.04 ship, has no `magick`.
+MAGICK = "magick" if which("magick") or not which("convert") else "convert"
+
+
 def render(svg_text, w):
     with tempfile.TemporaryDirectory() as td:
         svg = os.path.join(td, "x.svg")
@@ -50,7 +55,7 @@ def render(svg_text, w):
         with open(svg, "w") as f:
             f.write(svg_text)
         subprocess.run(["rsvg-convert", "-w", str(w), svg, "-o", png], check=True)
-        subprocess.run(["magick", png, "-depth", "8", "RGBA:" + raw], check=True)
+        subprocess.run([MAGICK, png, "-depth", "8", "RGBA:" + raw], check=True)
         with open(raw, "rb") as f:
             return f.read()
 
@@ -184,7 +189,7 @@ def pack_name(s):
 
 
 def main():
-    for tool in ("rsvg-convert", "magick"):
+    for tool in ("rsvg-convert", MAGICK):
         if not which(tool):
             sys.exit("rasterize: %s not found (brew install librsvg "
                      "imagemagick)" % tool)
@@ -344,7 +349,7 @@ def main():
             raw = os.path.join(td, "x.raw")
             with open(raw, "wb") as f:
                 f.write(frame)
-            subprocess.run(["magick", "-size", "%dx%d" % (W, H), "-depth", "8",
+            subprocess.run([MAGICK, "-size", "%dx%d" % (W, H), "-depth", "8",
                             "RGBA:" + raw, sys.argv[2]], check=True)
         print("rasterize: selftest -> %s" % sys.argv[2])
 
