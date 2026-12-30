@@ -51,6 +51,7 @@
 #define OT_IMAGE_LOAD   0x40000400
 #define OT_INIT_SP      0x47F00000
 #define OT_LOWRAM_SIZE  0x00010000
+#define OT_VERSION_ADDR 0x00004004
 #define OT_SRAM_BASE    0x80000000
 #define OT_SRAM_SIZE    0x00008000
 #define OT_CS1_BASE     0x10000000
@@ -2512,6 +2513,14 @@ static void octatrack_init(MachineState *machine)
     memory_region_init_ram(lowram, NULL, "octatrack.lowram",
                            OT_LOWRAM_SIZE, &error_fatal);
     memory_region_add_subregion(sysmem, 0, lowram);
+    /*
+     * On the unit this is flash, and the OS sits at 0x4000 in its ELEK
+     * container. MAIN OS reads the container's version string back from there,
+     * through the pointer at 0x400d1664, for the OS_VERSION line it saves in
+     * project.work. Zeroes would save every project as "OS_VERSION=R".
+     */
+    strcpy((char *)memory_region_get_ram_ptr(lowram) + OT_VERSION_ADDR,
+           "0178     1.40C");
     memory_region_init_ram(sram, NULL, "octatrack.sram",
                            OT_SRAM_SIZE, &error_fatal);
     memory_region_add_subregion(sysmem, OT_SRAM_BASE, sram);
