@@ -34,7 +34,9 @@ for i in $(seq 1 60); do
 done
 python3 tests/usb-host.py "$TXSOCK" enum >/dev/null
 tests/rsp-io.py $GDB w:80000028=03 w:8000002a=01 >/dev/null
-TXOUT=$(timeout 25 python3 tests/usb-host.py "$TXSOCK" midi-recv 18 2>&1 || true)
+# PLAY comes 15 s of GUEST time after the ready mark, and these are seconds of
+# the host's: leave room for a guest that runs below real time.
+TXOUT=$(timeout 32 python3 tests/usb-host.py "$TXSOCK" midi-recv 24 2>&1 || true)
 cleanup_tx; trap - EXIT
 
 echo "$TXOUT" | grep -q '0ffa0000' || { echo "FAIL: no USB-MIDI Start (0xFA) on EP2 IN"; echo "$TXOUT" | sort | uniq -c; exit 1; }
