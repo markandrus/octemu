@@ -17,6 +17,8 @@ report() {                      # kind cmd formula why...
     case $cmd in
         # sdl2 ships no command worth trusting; pkg-config is the real test.
         sdl2-config) pkg-config --exists sdl2 2>/dev/null || found=0 ;;
+        # ImageMagick 6 calls it convert; rasterize.py takes either.
+        magick)      command -v magick convert >/dev/null 2>&1 || found=0 ;;
         *)           command -v "$cmd" >/dev/null 2>&1 || found=0 ;;
     esac
     if [ "$found" = 1 ]; then
@@ -68,8 +70,9 @@ parse want | while read -r kind cmd formula why; do
 done
 
 [ "$(uname)" = Darwin ] || cat <<MSG
-  note: this is $(uname). The emulator is macOS-only for two reasons — the USB
-        DISK MODE host mount and --midi (CoreMIDI), both in src/platform/.
+  note: this is $(uname), and the names above are Homebrew's. README.md has the
+        apt line. USB DISK MODE needs udisks2; --midi is not ported yet
+        (src/platform/).
 MSG
 
 if [ "$ok" = 1 ]; then

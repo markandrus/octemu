@@ -10,7 +10,7 @@ diff --git a/hw/m68k/meson.build b/hw/m68k/meson.build
 index 84bc68fa4e..ddd7449e57 100644
 --- a/hw/m68k/meson.build
 +++ b/hw/m68k/meson.build
-@@ -5,4 +5,68 @@ m68k_ss.add(when: 'CONFIG_NEXTCUBE', if_true: files('next-kbd.c', 'next-cube.c')
+@@ -5,4 +5,71 @@ m68k_ss.add(when: 'CONFIG_NEXTCUBE', if_true: files('next-kbd.c', 'next-cube.c')
  m68k_ss.add(when: 'CONFIG_Q800', if_true: files('q800.c', 'q800-glue.c'))
  m68k_ss.add(when: 'CONFIG_M68K_VIRT', if_true: files('virt.c'))
  
@@ -63,6 +63,10 @@ index 84bc68fa4e..ddd7449e57 100644
 +  implicit_include_directories: false,
 +  build_by_default: false)
 +
++# The C++ runtime, and what the core needs besides it outside macOS.
++dsp56300_libs = host_os == 'darwin' ? ['-lc++'] : [
++  dsp56300_bld / 'source' / 'vtuneSdk' / 'libvtuneSdk.a', '-lstdc++', '-ldl']
++
 +dsp56300 = declare_dependency(
 +  link_with: octdsp,
 +  # The vendored archives in dependency order, plus the C++ runtime: the final
@@ -71,8 +75,7 @@ index 84bc68fa4e..ddd7449e57 100644
 +    dsp56300_bld / 'source' / 'dsp56kEmu' / 'libdsp56kEmu.a',
 +    dsp56300_bld / 'source' / 'dsp56kBase' / 'libdsp56kBase.a',
 +    dsp56300_bld / 'source' / 'asmjit' / 'libasmjit.a',
-+    '-lc++',
-+  ])
++  ] + dsp56300_libs)
 +
 +m68k_ss.add(when: 'CONFIG_MCF5208',
 +            if_true: [files('ot-board.c', 'ot-ata.c', 'ot-dsp-port.c',

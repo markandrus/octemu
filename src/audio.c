@@ -25,6 +25,7 @@
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <sys/un.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include <SDL.h>
@@ -453,7 +454,7 @@ void audio_video_tick(void)
  */
 static void gif_convert(void)
 {
-    char cmd[2048];
+    char cmd[3072];
 
     if (!g_gif_out[0]) {
         return;

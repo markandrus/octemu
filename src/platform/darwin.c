@@ -5,8 +5,8 @@
  * Cocoa, hdiutil or CoreMIDI.
  *
  * It is one file rather than three because a port is a unit of work: whoever
- * writes src/platform/linux.c writes ONE file and satisfies ONE header, and
- * the build says which file is missing. The three sections below are
+ * writes the next one writes ONE file and satisfies ONE header, and the build
+ * says which file is missing. The three sections below are
  * independent — nothing above the section rules is shared — and the MIDI
  * bridge, the only one with real substance, keeps its own commentary.
  *
