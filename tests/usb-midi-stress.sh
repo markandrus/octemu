@@ -16,7 +16,7 @@ cd "$(dirname "$0")/.."
 
 IMG=${IMG:-$(ls -t out/OCTATRACK_OS*_usb-midi_*.os 2>/dev/null | head -1)}
 [ -n "$IMG" ] || { echo "no usb-midi image — run: make fw-usb-midi" >&2; exit 1; }
-SYM=out/usb-midi.sym
+SYM=${IMG%.os}.sym
 [ -f "$IMG" ] && [ -f "$SYM" ] || { echo "build $IMG first"; exit 1; }
 DROPS=$(sed -n 's/^usbmidi_tx_drops=//p' "$SYM")
 [ -n "$DROPS" ] || { echo "no usbmidi_tx_drops in $SYM"; exit 1; }
@@ -51,8 +51,8 @@ echo "  Start(0xFA)=$FA  clock(0xF8)=$F8  drops=$DROPS1"
 [ "$DROPS1" = "00000000" ] || { echo "FAIL: drops nonzero under normal load ($DROPS1)"; exit 1; }
 echo "  pass 1 OK: loss-free sustained TX"
 
-echo "=== pass 2: stop draining ~6 s, expect overflow COUNTED ==="
-sleep 6
+echo "=== pass 2: stop draining ~9 s, expect overflow COUNTED ==="
+sleep 9
 DROPS2=$(tests/rsp-io.py $GDB r:$DROPS:4 | awk '{print $2}')
 echo "  drops after starvation=$DROPS2"
 [ "$DROPS2" != "00000000" ] || { echo "FAIL: overflow not counted (silent loss)"; exit 1; }

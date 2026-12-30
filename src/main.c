@@ -395,6 +395,7 @@ static void on_term(int sig)
 {
     if (g.qemu > 0) {
         kill(g.qemu, SIGTERM);
+        waitpid(g.qemu, NULL, 0);  /* it saves the NVRAM and flushes on exit */
     }
     audio_recording_flush();  /* or the .wav header stays at zero frames */
     remove_rundir();     /* unlink/rmdir are async-signal-safe */
